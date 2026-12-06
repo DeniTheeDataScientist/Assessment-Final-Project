@@ -43,3 +43,16 @@ labels <- paste(labels, pct) # Concatenate the labels to the percentages
 labels <- paste(labels, "%", sep = "") # Add the % sign to the labels 
 pie(slices, labels = labels, col = rainbow(length(labels)), 
     main = "Pie Chart of Student Outcomes")
+
+# Calculate the Correlation between the covariates 
+chart.Correlation(subset(student_data, select = c("Admission grade", 
+                  "Previous qualification (grade)","Age at enrollment",
+                  "Curricular units 1st sem (grade)", "Curricular units 2nd sem (grade)")), 
+                  histogram = TRUE, pch = 1)
+
+# Calculate Pearson correlation
+numerical_data <- student_data[, c("Admission grade","Previous qualification (grade)",
+                                   "Age at enrollment","Curricular units 1st sem (grade)",
+                                   "Curricular units 2nd sem (grade)")]
+cor(numerical_data, use = "complete.obs",
+    method = "pearson")
