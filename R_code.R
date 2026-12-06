@@ -17,5 +17,29 @@ head(student_data)
 # Summary Statistics 
 summary(student_data)
 
+# Dimensions of the data set 
 dim(student_data)
 
+# Examine the structure of the data set 
+str(student_data)
+
+# Check for missing values 
+colSums(is.na(student_data))
+
+# Check for duplicates 
+sum(duplicated(student_data))
+
+# The Distribution of the dependent variable 
+table(student_data$Target)
+
+# Proportion Distribution of the Target Variable
+prop.table(table(student_data$Target)) * 100
+
+# Pie Chart showing the distribution of the Target Variable
+slices <- c(1421, 794, 2209)
+labels <- c("Dropout", "Enrolled", "Graduated")
+pct <- round(slices/sum(slices)*100, digits = 2) # Calculate the percentages 
+labels <- paste(labels, pct) # Concatenate the labels to the percentages
+labels <- paste(labels, "%", sep = "") # Add the % sign to the labels 
+pie(slices, labels = labels, col = rainbow(length(labels)), 
+    main = "Pie Chart of Student Outcomes")
