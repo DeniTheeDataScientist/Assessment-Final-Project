@@ -13,6 +13,17 @@ library(ggplot2)
 student_data <- read.csv("data.csv", sep = ";", check.names = FALSE)
 head(student_data)
 
+
+# Create the Training and Testing Data 
+#Using the package "caret", partition data frame into training and testing sets
+set.seed(42)
+partition <- createDataPartition(y = student_data$Target, 
+                                 times = 1, p = 0.8, list = FALSE)
+
+training_data <- student_data[partition, ]
+testing_data <- student_data[-partition, ]
+
+
 # EDA: 
 # Summary Statistics 
 summary(student_data)
@@ -56,3 +67,12 @@ numerical_data <- student_data[, c("Admission grade","Previous qualification (gr
                                    "Curricular units 2nd sem (grade)")]
 cor(numerical_data, use = "complete.obs",
     method = "pearson")
+
+# Create the Training and Testing Data 
+#Using the package "caret", partition data frame into training and testing sets
+set.seed(42)
+partition <- createDataPartition(y = student_data$Target, 
+                                 times = 1, p = 0.8, list = FALSE)
+
+training_data <- student_data[partition, ]
+testing_data <- student_data[-partition, ]
