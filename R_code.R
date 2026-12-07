@@ -182,7 +182,7 @@ svm_cm$overall["Accuracy"] # Get the overall accuracy value
 library(randomForest)
 set.seed(42)
 rf_model <- train(Target~., data = training_data, method = "rf", trControl = train_control, 
-                  metric = "Accuracy", tuneLength = 5, ntree = 500, importance = TRUE)
+                  metric = "Accuracy", tuneLength = 3, ntree = 100)
 
 # Examine the Cross-validation Performance for the Training Data 
 summary(rf_model$results) # Random Forest Result Summary 
