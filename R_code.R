@@ -106,3 +106,13 @@ numerical_data <- training_data[, c("Admission grade","Previous qualification (g
 cor(numerical_data, use = "complete.obs",
     method = "pearson")
 
+# CLASSIFICATION MODELS 
+
+# Resampling Methods 
+# Use 10-fold Cross Validation as the resampling technique for the classification models 
+
+train_control <- trainControl(method = "cv", number = 10, classProbs = TRUE, 
+                              savePredictions = "final") 
+
+
+# Generalized Mixed Model - Multinomial 
