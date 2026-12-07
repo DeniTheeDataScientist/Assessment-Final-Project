@@ -138,8 +138,8 @@ head(round(fitted(multinom_model$finalModel), 2))
 
 # Examine the Cross-validation Performance for the Training Data  
 multinom_model$results # Cross-validation Results
-multinom_model$results$Accuracy # Mean Cross-validation Accuracy
-multinom_model$results$AccuracySD # Standard Deviation 
+multinom_model$results$Accuracy # Mean Cross-Validation Accuracy
+multinom_model$results$AccuracySD # Cross-Validation Standard Deviation 
 
 # Predict Student Outcomes using the Testing Data  
 multinom_predictions <- predict(multinom_model, newdata = testing_data)
@@ -160,7 +160,8 @@ svm_model <- train(Target~., data = training_data, method = "svmRadial", trConro
 
 # Examine the Cross-validation Performance for the Training Data  
 summary(svm_model$results) # SVM Result Summary 
-max(svm_model$results$Accuracy) # SVM Accuracy value for the best tuning parameter 
+max(svm_model$results$Accuracy) # SVM Accuracy value for the best tuning parameter
+max(svm_model$results$AccuracySD) # Cross-Validation Standard Deviation for Best tuning Parameter
 svm_model$bestTune # View the best tuning parameter
 
 # Visualize the Tuning Parameter 
