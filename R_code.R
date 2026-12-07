@@ -7,6 +7,7 @@ library(spam)
 library(caret)
 library(PerformanceAnalytics)
 library(ggplot2)
+library(nnet)
 
 
 # Import data set: 
@@ -116,3 +117,12 @@ train_control <- trainControl(method = "cv", number = 10, classProbs = TRUE,
 
 
 # Generalized Mixed Model - Multinomial 
+
+# Initialize the reference level
+# Set 'Graduate' as the reference variable 
+training_data$Target <- relevel(training_data$Target, ref = "Graduate") 
+
+# Fit the Mulitnomial Logistic Model
+multinom_model <- train(Target ~ ., data = training_data, method = "multinom", 
+                        trControl = train_control, metric = "Accuracy")
+print(multinom_model)
