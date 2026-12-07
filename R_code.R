@@ -204,3 +204,6 @@ rf_cm$overall["Accuracy"] # Get the overall accuracy value
 
 # Obtain the OOB Error Rate 
 tail(rf_model$finalModel$err.rate[, "OOB"], 1)
+
+# 4. Deep Learning - Artificial Neural Network 
+library(keras)
