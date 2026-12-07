@@ -117,7 +117,7 @@ train_control <- trainControl(method = "cv", number = 10, classProbs = TRUE,
                               savePredictions = "final") 
 
 
-# Generalized Linear Model - Multinomial Logistic Regression 
+# 1. Generalized Linear Model - Multinomial Logistic Regression 
 
 # Initialize the Reference Level
 # Set 'Graduate' as the reference variable 
@@ -169,9 +169,41 @@ plot(svm_model)
 
 # Predict Student Outcomes using the Testing Data 
 svm_predictions <- predict(svm_model, newdata = testing_data)
-head(svm_predictions)
+head(svm_predictions) # View the first 6 observations 
 
 # Create a Confusion Matrix to Evaluate the SVM Model on the Test Data
 svm_cm <- confusionMatrix(svm_predictions, testing_data$Target)
 print(svm_cm)
 svm_cm$overall["Accuracy"] # Get the overall accuracy value
+
+# 3. Random Forest Model 
+
+# Implement a Random Forest 
+library(randomForest)
+set.seed(42)
+rf_model <- train(Target~., data = training_data, method = "rf", trControl = train_control, 
+                  metric = "Accuracy", tuneLength = 5, ntree = 500, importance = TRUE)
+
+# Examine the Cross-validation Performance for the Training Data 
+summary(rf_model$results) # Random Forest Result Summary 
+max(rf_model$results$Accuracy) # Random Forest Accuracy value for the best tuning parameter
+max(rf_model$results$AccuracySD) # Random Forest Cross-Validation Standard Deviation for Best tuning Parameter
+rf_model$bestTune # View the best tuning parameter
+
+# Visualize the Tuning Parameter 
+plot(rf_model)
+
+# Predict Student Outcomes using the Testing Data 
+rf_predictions <- predict(rf_model, newdata = testing_data)
+head(rf_predictions) # View the first 6 observations
+
+# Create a Confusion Matrix to Evaluate the Random Forest Model on the Test Data
+rf_cm <- confusionMatrix(rf_predictions, testing_data$Target)
+print(rf_cm)
+rf_cm$overall["Accuracy"] # Get the overall accuracy value
+
+# Obtain the OOB Error Rate 
+tail(rf_model$finalModel$err.rate[, "OOB"], 1)
+
+# Plot OOB error across trees
+plot(rf_model$finalModel)
