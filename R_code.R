@@ -7,8 +7,8 @@ library(spam)
 library(caret)
 library(PerformanceAnalytics)
 library(ggplot2)
-library(nnet)
-
+#library(nnet)
+library(kernlab)
 
 # Import data set: 
 student_data <- read.csv("data.csv", sep = ";", check.names = FALSE)
@@ -151,3 +151,9 @@ head(multinom_predictions)
 multinom_cm <- confusionMatrix(multinom_predictions, testing_data$Target)
 print(multinom_cm)
 multinom_cm$overall["Accuracy"] # Get the Test Accuracy value
+
+# 2. Support Vector Machine 
+
+# Implement a SVM model 
+svm_model <- train(Target~., data = training_data, method = "svmRadial", trConrol = train_control,
+                   preProcess = c("center", "scale"), metric = "Accuracy", tuneLength = 5)
