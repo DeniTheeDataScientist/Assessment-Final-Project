@@ -112,17 +112,42 @@ cor(numerical_data, use = "complete.obs",
 # Resampling Methods 
 # Use 10-fold Cross Validation as the resampling technique for the classification models 
 
+set.seed(42)
 train_control <- trainControl(method = "cv", number = 10, classProbs = TRUE, 
                               savePredictions = "final") 
 
 
-# Generalized Mixed Model - Multinomial 
+# Generalized Linear Model - Multinomial Logistic Regression 
 
-# Initialize the reference level
+# Initialize the Reference Level
 # Set 'Graduate' as the reference variable 
 training_data$Target <- relevel(training_data$Target, ref = "Graduate") 
 
 # Fit the Mulitnomial Logistic Model
 multinom_model <- train(Target ~ ., data = training_data, method = "multinom", 
                         trControl = train_control, metric = "Accuracy")
-print(multinom_model)
+
+# View a summary of the Multinomial Final Model 
+summary(multinom_model$finalModel) 
+
+# Convert the coefficients to odds by taking the exponential of the coefficients
+exp(coef(multinom_model$finalModel))
+
+# View the first 6 observations 
+head(round(fitted(multinom_model$finalModel), 2))
+
+# Examine the Cross-validation Performance for the Training Data  
+multinom_model$results # Cross-validation Results
+multinom_model$results$Accuracy # Mean Cross-validation Accuracy
+multinom_model$results$AccuracySD # Standard Deviation 
+
+#Predict student outcomes using the Testing Data  
+multinom_predictions <- predict(multinom_model, newdata = testing_data)
+
+# View the first 6 predicted results 
+head(multinom_predictions)
+
+# Create a Confusion Matrix to Evaluate the Multinomial Model on the Test Data 
+multinom_cm <- confusionMatrix(multinom_predictions, testing_data$Target)
+print(multinom_cm)
+multinom_cm$overall["Accuracy"] # Get the Test Accuracy value
