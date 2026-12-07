@@ -11,6 +11,44 @@ library(ggplot2)
 
 # Import data set: 
 student_data <- read.csv("data.csv", sep = ";", check.names = FALSE)
+
+# Convert specific variables to factors 
+# Factor Variable: 
+factor_vars <- c(
+  "Marital status",
+  "Application mode",
+  "Course",
+  "Daytime/evening attendance\t",
+  "Previous qualification",
+  "Nacionality",
+  "Mother's qualification",
+  "Father's qualification",
+  "Mother's occupation",
+  "Father's occupation",
+  "Displaced",
+  "Educational special needs",
+  "Debtor",
+  "Tuition fees up to date",
+  "Gender",
+  "Scholarship holder",
+  "International",
+  "Target"
+)
+
+# Convert to factors
+student_data[factor_vars] <- lapply(
+  student_data[factor_vars],
+  factor
+)
+
+# Convert Application Order to an ordered factor
+student_data$`Application order` <- factor(
+  student_data$`Application order`,
+  levels = 0:9,
+  ordered = TRUE
+)
+
+# Show the first 6 rows in the data set 
 head(student_data)
 
 
