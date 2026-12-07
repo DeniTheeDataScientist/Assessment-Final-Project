@@ -141,7 +141,7 @@ multinom_model$results # Cross-validation Results
 multinom_model$results$Accuracy # Mean Cross-validation Accuracy
 multinom_model$results$AccuracySD # Standard Deviation 
 
-#Predict student outcomes using the Testing Data  
+# Predict Student Outcomes using the Testing Data  
 multinom_predictions <- predict(multinom_model, newdata = testing_data)
 
 # View the first 6 predicted results 
@@ -157,3 +157,20 @@ multinom_cm$overall["Accuracy"] # Get the Test Accuracy value
 # Implement a SVM model 
 svm_model <- train(Target~., data = training_data, method = "svmRadial", trConrol = train_control,
                    preProcess = c("center", "scale"), metric = "Accuracy", tuneLength = 5)
+
+# Examine the Cross-validation Performance for the Training Data  
+summary(svm_model$results) # SVM Result Summary 
+max(svm_model$results$Accuracy) # SVM Accuracy value for the best tuning parameter 
+svm_model$bestTune # View the best tuning parameter
+
+# Visualize the Tuning Parameter 
+plot(svm_model)
+
+# Predict Student Outcomes using the Testing Data 
+svm_predictions <- predict(svm_model, newdata = testing_data)
+head(svm_predictions)
+
+# Create a Confusion Matrix to Evaluate the SVM Model on the Test Data
+svm_cm <- confusionMatrix(svm_predictions, testing_data$Target)
+print(svm_cm)
+svm_cm$overall["Accuracy"] # Get the overall accuracy value
