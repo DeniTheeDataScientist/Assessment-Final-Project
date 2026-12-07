@@ -204,6 +204,3 @@ rf_cm$overall["Accuracy"] # Get the overall accuracy value
 
 # Obtain the OOB Error Rate 
 tail(rf_model$finalModel$err.rate[, "OOB"], 1)
-
-# Plot OOB error across trees
-plot(rf_model$finalModel)
