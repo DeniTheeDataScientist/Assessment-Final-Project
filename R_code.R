@@ -301,21 +301,36 @@ ann_model %>%
   )
 summary(ann_model)
 
-# 
+# Train ANN
 history <- ann_model %>% fit(x = train_x, y = train_y, epochs = 50, 
                              batch_size = 32, validation_split = 0.2)
 plot(history, smooth = FALSE)
 
-# Evaluate the Testing Accuracy and Loss 
-ann_model %>% evaluate(train_x, train_y)
+# Evaluate the Testing Data 
+ann_model %>% evaluate(x = test_x, y = test_y)
 
-# Predict using the Testing Data 
-ann_pred_train <- ann_model %>% predict_classes(train_x)
-table(Predicted = ann_pred_train, Actual = train_y)
 
-ann_prob <- ann_model %>% predict_proba(train_x)
-ann_model %>% evaluate(test_x, test_y)
+# Prediction: 
+# Predict probabilities using Testing Data
+ann_prob_test <- predict(ann_model, test_x)
 
-# Evaluation on the test data set 
-ann_pred_test <- ann_model %>% predict_classes(test_x)
-table(Predicted = ann_pred_test, Actual = test_y)
+# Convert probabilities into predicted classes
+ann_pred_test <- max.col(ann_prob_test) - 1L
+
+# View first 6 predictions
+head(ann_pred_test)
+
+# Convert to Categorical Data 
+# Define outcome categories
+target_levels <- c("Dropout", "Enrolled", "Graduate")
+
+# Convert predicted classes to factors
+ann_predictions <- factor(target_levels[ann_pred_test + 1L], levels = target_levels)
+
+# View predictions
+head(ann_predictions)
+
+# Confusion Matrix 
+ann_cm <- confusionMatrix(ann_predictions, testing_data$Target)
+print(ann_cm)
+ann_cm$overall["Accuracy"] # Get the overall accuracy value
