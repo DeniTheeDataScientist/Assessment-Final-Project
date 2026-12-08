@@ -9,6 +9,8 @@ library(PerformanceAnalytics)
 library(ggplot2)
 library(nnet)
 library(kernlab)
+library(keras)
+library(tensorflow)
 
 # Import data set: 
 student_data <- read.csv("data.csv", sep = ";", check.names = FALSE)
@@ -210,6 +212,21 @@ rf_cm$overall["Accuracy"] # Get the overall accuracy value
 # Obtain the OOB Error Rate 
 tail(rf_model$finalModel$err.rate[, "OOB"], 1)
 
-# 4. Deep Learning - Artificial Neural Network 
+# 4. Deep Learning - Artificial Neural Network
+install_keras() # To install the TensorFlow backend 
+install_tensorflow()
+install.packages(c("keras3", "reticulate"))
+
+
 set.seed(42)
-ann_model
+ann_model <- keras_model_sequential()
+ann_model %>% 
+  layer_dense(units = 100, activation = 'relu', input_shape = c(36)) %>%
+  layer_dense(units = 50, activation = 'relu') %>% 
+  layer_dense(units = 15, activation = 'relu') %>%
+  layer_dense(units = 1, activation = 'sigmoid') %>% 
+  compile(
+    optimizer = optimizer_adam(), 
+    loss = 'categorical_crossentropy', 
+    metris = c('accuracy')
+  )
