@@ -50,8 +50,7 @@ head(student_data) # Show the first 6 observations in the data set
 
 
 # CREATE THE TRAINING AND TESTING DATA
-#Using the package "caret", partition data frame into training and testing sets
-library(caret)
+#Partition data frame into training and testing sets
 set.seed(42)
 partition <- createDataPartition(y = student_data$Target, 
                                  times = 1, p = 0.8, list = FALSE)
@@ -94,7 +93,7 @@ labels <- c("Dropout", "Enrolled", "Graduated")
 pct <- round(slices/sum(slices)*100, digits = 2) # Calculate the percentages 
 labels <- paste(labels, pct) # Concatenate the labels to the percentages
 labels <- paste(labels, "%", sep = "") # Add the % sign to the labels 
-pie(slices, labels = labels, col = rainbow(length(labels)), 
+pie(slices, labels = labels, col = topo.colors(length(labels)), 
     main = "Pie Chart of Student Outcomes")
 
 #-------------------------------------------------------------------------------
@@ -110,12 +109,12 @@ train_control <- trainControl(method = "cv", number = 10, classProbs = TRUE,
 
 # 1. Generalized Linear Model - Multinomial Logistic Regression 
 
-# Initialize the Reference Level
+# Initialize the Reference Level (Create new training data set)
 glm_training_data <- training_data
 glm_training_data$Target <- relevel(glm_training_data$Target, ref = "Graduate") # Set 'Graduate' as the reference variable 
 
 # Implement the Mulitnomial Logistic Model
-multinom_model <- train(Target ~ ., data = glm_training_data, method = "multinom", 
+multinom_model <- caret::train(Target ~ ., data = glm_training_data, method = "multinom", 
                         trControl = train_control, metric = "Accuracy")
 
 summary(multinom_model$finalModel) # Show a summary of the Multinomial Final Model 
@@ -141,15 +140,11 @@ print(multinom_cm) # Print the Confusion Matrix
 multinom_cm$overall["Accuracy"] # Get the Test Accuracy value
 
 #-------------------------------------------------------------------------------
-# Reset the Target Variable Reference
-training_data$Target <- relevel(training_data$Target, ref = "Dropout")
-
-#-------------------------------------------------------------------------------
 
 # 2. Support Vector Machine (SVM)
 
 # Implement a SVM model 
-svm_model <- train(Target~., data = training_data, method = "svmRadial", 
+svm_model <- caret::train(Target~., data = training_data, method = "svmRadial", 
                    trConrol = train_control,preProcess = c("center", "scale"), 
                    metric = "Accuracy", tuneLength = 5)
 
@@ -181,7 +176,7 @@ svm_cm$overall["Accuracy"] # Get the overall accuracy value
 library(randomForest) # Library for the Random Forest Package 
 
 set.seed(42)
-rf_model <- train(Target~., data = training_data, method = "rf", 
+rf_model <- caret::train(Target~., data = training_data, method = "rf", 
                   trControl = train_control, metric = "Accuracy", 
                   tuneLength = 3, ntree = 100)
 
