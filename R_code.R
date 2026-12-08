@@ -7,7 +7,7 @@ library(spam)
 library(caret)
 library(PerformanceAnalytics)
 library(ggplot2)
-#library(nnet)
+library(nnet)
 library(kernlab)
 
 # Import data set: 
@@ -211,4 +211,5 @@ rf_cm$overall["Accuracy"] # Get the overall accuracy value
 tail(rf_model$finalModel$err.rate[, "OOB"], 1)
 
 # 4. Deep Learning - Artificial Neural Network 
-library(keras)
+set.seed(42)
+ann_model
