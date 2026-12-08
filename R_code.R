@@ -9,8 +9,9 @@ library(PerformanceAnalytics)
 library(ggplot2)
 library(nnet)
 library(kernlab)
-library(keras)
+library(keras3)
 library(tensorflow)
+
 
 # Import data set: 
 student_data <- read.csv("data.csv", sep = ";", check.names = FALSE)
@@ -213,10 +214,16 @@ rf_cm$overall["Accuracy"] # Get the overall accuracy value
 tail(rf_model$finalModel$err.rate[, "OOB"], 1)
 
 # 4. Deep Learning - Artificial Neural Network
-install_keras() # To install the TensorFlow backend 
-install_tensorflow()
-install.packages(c("keras3", "reticulate"))
 
+# To select TensorFlow backend 
+use_backend("tensorflow") 
+
+# Create Training and Testing data sets for the Neural Network
+train_x <- training_data[1:(length(training_data)-1)]
+train_y <- training_data$Target
+
+test_x <- testing_data[1:(length(testing_data)-1)]
+test_y <- testing_data$Target
 
 set.seed(42)
 ann_model <- keras_model_sequential()
@@ -228,5 +235,12 @@ ann_model %>%
   compile(
     optimizer = optimizer_adam(), 
     loss = 'categorical_crossentropy', 
-    metris = c('accuracy')
+    metrics = c('accuracy')
   )
+summary(ann_model)
+
+ann_model %>% fit(train_x, train_y, epochs = 50, batch_size = 32, validation_split = 0.2)
+
+history <- ann_model %>% fit(t(train_x), train_y, epochs = 50, batch_size = 32, validation_split = 0.2)
+
+ann_model %>% evaluate(t(train_x), train_y)
