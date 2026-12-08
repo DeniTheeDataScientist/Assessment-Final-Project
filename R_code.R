@@ -218,29 +218,90 @@ tail(rf_model$finalModel$err.rate[, "OOB"], 1)
 # To select TensorFlow backend 
 use_backend("tensorflow") 
 
-# Create Training and Testing data sets for the Neural Network
-train_x <- training_data[1:(length(training_data)-1)]
-train_y <- training_data$Target
+# Create Training and Testing data sets with encoded values for the Neural Network 
 
-test_x <- testing_data[1:(length(testing_data)-1)]
-test_y <- testing_data$Target
+# Create dummy encoding model
+dummy_model <- dummyVars(Target ~ ., data = training_data, fullRank = FALSE)
+
+# Apply dummy encoding to training data
+train_x <- predict(dummy_model, newdata = training_data)
+
+# Apply same encoding to testing data
+test_x <- predict(
+  dummy_model,
+  newdata = testing_data
+)
+
+# Convert into numerical matrices
+train_x <- as.matrix(train_x)
+test_x <- as.matrix(test_x)
+
+# Create preprocessing model using training data
+preprocess_model <- preProcess(
+  train_x,
+  method = c("center", "scale")
+)
+
+# Apply standardisation
+train_x <- predict(
+  preprocess_model,
+  train_x
+)
+
+test_x <- predict(
+  preprocess_model,
+  test_x
+)
+
+
+
+# Encoding the Dependent Variable 
+# Training Data: 
+train_y <- as.integer(
+  factor(
+    training_data$Target,
+    levels = c("Dropout", "Enrolled", "Graduate")
+  )
+) - 1L
+
+# Testing Data:
+test_y <- as.integer(
+  factor(
+    testing_data$Target,
+    levels = c("Dropout", "Enrolled", "Graduate")
+  )
+) - 1L
+
+# Check: 
+dim(train_x)
+dim(test_x)
+
+length(train_y)
+length(test_y)
+
+# Check compatibility: 
+stopifnot(
+  nrow(train_x) == length(train_y),
+  nrow(test_x) == length(test_y),
+  ncol(train_x) == ncol(test_x)
+)
+
 
 set.seed(42)
 ann_model <- keras_model_sequential()
 ann_model %>% 
-  layer_dense(units = 100, activation = 'relu', input_shape = c(36)) %>%
+  layer_dense(units = 100, activation = 'relu', input_shape = c(ncol(train_x))) %>%
   layer_dense(units = 50, activation = 'relu') %>% 
   layer_dense(units = 15, activation = 'relu') %>%
-  layer_dense(units = 1, activation = 'sigmoid') %>% 
+  layer_dense(units = 3, activation = 'softmax') %>% 
   compile(
     optimizer = optimizer_adam(), 
-    loss = 'categorical_crossentropy', 
+    loss = "sparse_categorical_crossentropy", 
     metrics = c('accuracy')
   )
 summary(ann_model)
 
-ann_model %>% fit(train_x, train_y, epochs = 50, batch_size = 32, validation_split = 0.2)
+# 
+history <- ann_model %>% fit(train_x, train_y, epochs = 50, batch_size = 32, validation_split = 0.2)
 
-history <- ann_model %>% fit(t(train_x), train_y, epochs = 50, batch_size = 32, validation_split = 0.2)
-
-ann_model %>% evaluate(t(train_x), train_y)
+ann_model %>% evaluate(train_x, train_y)
