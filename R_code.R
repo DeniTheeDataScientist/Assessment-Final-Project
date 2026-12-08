@@ -1,12 +1,10 @@
 # This is the relevant R code for the project
 
 #Load Packages 
-library(readr)
+library(readr) 
 library(ggplot2)
 library(caret)
 library(kernlab)
-library(keras3)
-library(tensorflow)
 
 
 # Import student data set: 
@@ -116,7 +114,7 @@ train_control <- trainControl(method = "cv", number = 10, classProbs = TRUE,
 glm_training_data <- training_data
 glm_training_data$Target <- relevel(glm_training_data$Target, ref = "Graduate") # Set 'Graduate' as the reference variable 
 
-# Fit the Mulitnomial Logistic Model
+# Implement the Mulitnomial Logistic Model
 multinom_model <- train(Target ~ ., data = glm_training_data, method = "multinom", 
                         trControl = train_control, metric = "Accuracy")
 
@@ -130,7 +128,8 @@ head(round(fitted(multinom_model$finalModel), 2)) # Show the first 6 observation
 # Examine the Cross-validation Performance for the Training Data  
 multinom_model$results # Cross-validation Results
 multinom_model$results$Accuracy # Mean Cross-Validation Accuracy
-multinom_model$results$AccuracySD # Cross-Validation Standard Deviation 
+
+# Prediction--------------------------------------------------------------------
 
 # Predict Student Outcomes using the Testing Data  
 multinom_predictions <- predict(multinom_model, newdata = testing_data)
@@ -144,6 +143,7 @@ multinom_cm$overall["Accuracy"] # Get the Test Accuracy value
 #-------------------------------------------------------------------------------
 # Reset the Target Variable Reference
 training_data$Target <- relevel(training_data$Target, ref = "Dropout")
+
 #-------------------------------------------------------------------------------
 
 # 2. Support Vector Machine (SVM)
@@ -157,11 +157,12 @@ summary(svm_model$results) # Show SVM Result Summary
 
 # Examine the Cross-validation Performance for the Training Data  
 max(svm_model$results$Accuracy) # SVM Accuracy value for the best tuning parameter
-max(svm_model$results$AccuracySD) # Cross-Validation Standard Deviation for Best tuning Parameter 
 svm_model$bestTune # View the best tuning parameter
 
 # Visualize the Tuning Parameter 
 plot(svm_model)
+
+# Prediction--------------------------------------------------------------------
 
 # Predict Student Outcomes using the Testing Data 
 svm_predictions <- predict(svm_model, newdata = testing_data)
@@ -169,40 +170,49 @@ head(svm_predictions) # View the first 6 observations
 
 # Create a Confusion Matrix to Evaluate the SVM Model on the Test Data
 svm_cm <- confusionMatrix(svm_predictions, testing_data$Target)
-print(svm_cm)
+print(svm_cm) # Print the Confusion Matrix 
 svm_cm$overall["Accuracy"] # Get the overall accuracy value
+
+#-------------------------------------------------------------------------------
 
 # 3. Random Forest Model 
 
 # Implement a Random Forest 
-library(caret)
-library(randomForest)
+library(randomForest) # Library for the Random Forest Package 
+
 set.seed(42)
-rf_model <- train(Target~., data = training_data, method = "rf", trControl = train_control, 
-                  metric = "Accuracy", tuneLength = 3, ntree = 100)
+rf_model <- train(Target~., data = training_data, method = "rf", 
+                  trControl = train_control, metric = "Accuracy", 
+                  tuneLength = 3, ntree = 100)
+
+summary(rf_model$results) # Show Random Forest Result Summary 
 
 # Examine the Cross-validation Performance for the Training Data 
-summary(rf_model$results) # Random Forest Result Summary 
 max(rf_model$results$Accuracy) # Random Forest Accuracy value for the best tuning parameter
-max(rf_model$results$AccuracySD) # Random Forest Cross-Validation Standard Deviation for Best tuning Parameter
 rf_model$bestTune # View the best tuning parameter
 
 # Visualize the Tuning Parameter 
 plot(rf_model)
 
+# Prediction--------------------------------------------------------------------
 # Predict Student Outcomes using the Testing Data 
 rf_predictions <- predict(rf_model, newdata = testing_data)
 head(rf_predictions) # View the first 6 observations
 
 # Create a Confusion Matrix to Evaluate the Random Forest Model on the Test Data
 rf_cm <- confusionMatrix(rf_predictions, testing_data$Target)
-print(rf_cm)
+print(rf_cm) # Print Confusion Matrix
 rf_cm$overall["Accuracy"] # Get the overall accuracy value
 
 # Obtain the OOB Error Rate 
 tail(rf_model$finalModel$err.rate[, "OOB"], 1)
 
-# 4. Deep Learning - Artificial Neural Network
+#-------------------------------------------------------------------------------
+
+# 4. Deep Learning - Artificial Neural Network (ANN)
+
+library(keras3) # Library for the keras3 package
+library(tensorflow) # Library for the tensorflow package 
 
 # To select TensorFlow backend 
 use_backend("tensorflow") 
@@ -215,69 +225,42 @@ dummy_model <- dummyVars(Target ~ ., data = training_data, fullRank = FALSE)
 # Apply dummy encoding to training data
 train_x <- predict(dummy_model, newdata = training_data)
 
-# Apply same encoding to testing data
-test_x <- predict(
-  dummy_model,
-  newdata = testing_data
-)
+# Apply encoding to testing data
+test_x <- predict(dummy_model, newdata = testing_data)
 
 # Convert into numerical matrices
 train_x <- as.matrix(train_x)
 test_x <- as.matrix(test_x)
 
-# Create preprocessing model using training data
-preprocess_model <- preProcess(
-  train_x,
-  method = c("center", "scale")
-)
+# Create pre-processing model using training data
+preprocess_model <- preProcess(train_x, method = c("center", "scale"))
 
-# Apply standardisation
-train_x <- predict(
-  preprocess_model,
-  train_x
-)
-
-test_x <- predict(
-  preprocess_model,
-  test_x
-)
-
-
+# Apply standardization to training and test predictors set 
+train_x <- predict(preprocess_model, train_x) 
+test_x <- predict(preprocess_model,test_x)
 
 # Encoding the Dependent Variable 
 # Training Data: 
-train_y <- as.integer(
-  factor(
-    training_data$Target,
-    levels = c("Dropout", "Enrolled", "Graduate")
-  )
-) - 1L
+train_y <- as.integer(factor(training_data$Target,
+                             levels = c("Dropout", "Enrolled", "Graduate"))
+                      ) - 1L
 
 # Testing Data:
-test_y <- as.integer(
-  factor(
-    testing_data$Target,
-    levels = c("Dropout", "Enrolled", "Graduate")
-  )
-) - 1L
+test_y <- as.integer(factor(testing_data$Target, levels = c("Dropout", "Enrolled", "Graduate"))
+                     ) - 1L
 
-# Check: 
-dim(train_x)
-dim(test_x)
+# Checks to ensure the dimensions for the training and testing data are the same: 
+dim(train_x) # Dimension of Training Predictors set 
+dim(test_x) # Dimension if Testing Predictors set 
 
-length(train_y)
-length(test_y)
-
-# Check compatibility: 
-stopifnot(
-  nrow(train_x) == length(train_y),
-  nrow(test_x) == length(test_y),
-  ncol(train_x) == ncol(test_x)
-)
+# Checks to ensure the length of the training and testing data are the same: 
+length(train_y) # Length of Training set
+length(test_y) # Length of Testing set 
 
 
+# Implement a Artificial Neural Network (ANN)
 set.seed(42)
-ann_model <- keras_model_sequential()
+ann_model <- keras_model_sequential()  
 ann_model %>% 
   layer_dense(units = 100, activation = 'relu', input_shape = c(ncol(train_x))) %>%
   layer_dense(units = 50, activation = 'relu') %>% 
@@ -288,18 +271,19 @@ ann_model %>%
     loss = "sparse_categorical_crossentropy", 
     metrics = c('accuracy')
   )
-summary(ann_model)
+
+summary(ann_model) # Show Artificial Neural Network Summary 
 
 # Train ANN
 history <- ann_model %>% fit(x = train_x, y = train_y, epochs = 50, 
                              batch_size = 32, validation_split = 0.2)
-plot(history, smooth = FALSE)
+plot(history, smooth = FALSE) # Plot showing Training and Validation Performance 
 
 # Evaluate the Testing Data 
 ann_model %>% evaluate(x = test_x, y = test_y)
 
+# Prediction -------------------------------------------------------------------
 
-# Prediction: 
 # Predict probabilities using Testing Data
 ann_prob_test <- predict(ann_model, test_x)
 
@@ -319,7 +303,7 @@ ann_predictions <- factor(target_levels[ann_pred_test + 1L], levels = target_lev
 # View predictions
 head(ann_predictions)
 
-# Confusion Matrix 
+# Create a Confusion Matrix to Evaluate the Artificial Neural Network on the Test Data
 ann_cm <- confusionMatrix(ann_predictions, testing_data$Target)
-print(ann_cm)
+print(ann_cm) # Print Confusion Matrix 
 ann_cm$overall["Accuracy"] # Get the overall accuracy value
