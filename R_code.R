@@ -302,6 +302,20 @@ ann_model %>%
 summary(ann_model)
 
 # 
-history <- ann_model %>% fit(train_x, train_y, epochs = 50, batch_size = 32, validation_split = 0.2)
+history <- ann_model %>% fit(x = train_x, y = train_y, epochs = 50, 
+                             batch_size = 32, validation_split = 0.2)
+plot(history, smooth = FALSE)
 
+# Evaluate the Testing Accuracy and Loss 
 ann_model %>% evaluate(train_x, train_y)
+
+# Predict using the Testing Data 
+ann_pred_train <- ann_model %>% predict_classes(train_x)
+table(Predicted = ann_pred_train, Actual = train_y)
+
+ann_prob <- ann_model %>% predict_proba(train_x)
+ann_model %>% evaluate(test_x, test_y)
+
+# Evaluation on the test data set 
+ann_pred_test <- ann_model %>% predict_classes(test_x)
+table(Predicted = ann_pred_test, Actual = test_y)
