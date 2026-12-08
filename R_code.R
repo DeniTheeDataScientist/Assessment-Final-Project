@@ -121,10 +121,11 @@ train_control <- trainControl(method = "cv", number = 10, classProbs = TRUE,
 
 # Initialize the Reference Level
 # Set 'Graduate' as the reference variable 
-training_data$Target <- relevel(training_data$Target, ref = "Graduate") 
+glm_training_data <- training_data
+glm_training_data$Target <- relevel(glm_training_data$Target, ref = "Graduate") 
 
 # Fit the Mulitnomial Logistic Model
-multinom_model <- train(Target ~ ., data = training_data, method = "multinom", 
+multinom_model <- train(Target ~ ., data = glm_training_data, method = "multinom", 
                         trControl = train_control, metric = "Accuracy")
 
 # View a summary of the Multinomial Final Model 
@@ -151,6 +152,10 @@ head(multinom_predictions)
 multinom_cm <- confusionMatrix(multinom_predictions, testing_data$Target)
 print(multinom_cm)
 multinom_cm$overall["Accuracy"] # Get the Test Accuracy value
+
+#-------------------------------------------------------------------------------
+# Reset the Target Variable Reference
+training_data$Target <- relevel(training_data$Target, ref = "Dropout")
 
 # 2. Support Vector Machine 
 
