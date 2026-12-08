@@ -2,22 +2,18 @@
 
 #Load Packages 
 library(readr)
-library(dplyr)
-library(spam)
-library(caret)
-library(PerformanceAnalytics)
 library(ggplot2)
-library(nnet)
+library(caret)
 library(kernlab)
 library(keras3)
 library(tensorflow)
 
 
-# Import data set: 
+# Import student data set: 
 student_data <- read.csv("data.csv", sep = ";", check.names = FALSE)
 
 # Convert specific variables to factors 
-# Factor Variable: 
+# a) Factor Variable List: 
 factor_vars <- c(
   "Marital status",
   "Application mode",
@@ -39,34 +35,36 @@ factor_vars <- c(
   "Target"
 )
 
-# Convert to factors
+# b) Convert to factors
 student_data[factor_vars] <- lapply(
   student_data[factor_vars],
   factor
 )
 
-# Convert Application Order to an ordered factor
+# c) Convert Application Order to an ordered factor
 student_data$`Application order` <- factor(
   student_data$`Application order`,
   levels = 0:9,
   ordered = TRUE
 )
 
-# Show the first 6 rows in the data set 
-head(student_data)
+head(student_data) # Show the first 6 observations in the data set 
 
 
-# Create the Training and Testing Data 
+# CREATE THE TRAINING AND TESTING DATA
 #Using the package "caret", partition data frame into training and testing sets
+library(caret)
 set.seed(42)
 partition <- createDataPartition(y = student_data$Target, 
                                  times = 1, p = 0.8, list = FALSE)
 
-training_data <- student_data[partition, ]
-testing_data <- student_data[-partition, ]
+training_data <- student_data[partition, ] # Training Data
+testing_data <- student_data[-partition, ] # Testing Data
 
+#-------------------------------------------------------------------------------
 
-# EDA: 
+# EXPLORATORY DATA ANALYSIS: 
+
 # Summary Statistics 
 summary(training_data)
 
@@ -82,11 +80,15 @@ colSums(is.na(training_data))
 # Check for duplicates 
 sum(duplicated(student_data))
 
-# The Distribution of the dependent variable 
+# Get the Distribution of the Dependent variable 
 table(training_data$Target)
 
-# Proportion Distribution of the Target Variable
+# Get the Proportion Distribution of the Target Variable
 prop.table(table(training_data$Target)) * 100
+
+#-------------------------------------------------------------------------------
+
+# DATA VISUALISATION 
 
 # Pie Chart showing the distribution of the Target Variable
 slices <- c(1137, 636, 1768)
@@ -97,24 +99,12 @@ labels <- paste(labels, "%", sep = "") # Add the % sign to the labels
 pie(slices, labels = labels, col = rainbow(length(labels)), 
     main = "Pie Chart of Student Outcomes")
 
-# Calculate the Correlation between the covariates 
-chart.Correlation(subset(training_data, select = c("Admission grade", 
-                  "Previous qualification (grade)","Age at enrollment",
-                  "Curricular units 1st sem (grade)", "Curricular units 2nd sem (grade)")), 
-                  histogram = TRUE, pch = 1)
-
-# Calculate Pearson correlation
-numerical_data <- training_data[, c("Admission grade","Previous qualification (grade)",
-                                   "Age at enrollment","Curricular units 1st sem (grade)",
-                                   "Curricular units 2nd sem (grade)")]
-cor(numerical_data, use = "complete.obs",
-    method = "pearson")
+#-------------------------------------------------------------------------------
 
 # CLASSIFICATION MODELS 
 
-# Resampling Methods 
+# Resampling Methods: K-Fold Cross Validation  
 # Use 10-fold Cross Validation as the resampling technique for the classification models 
-
 set.seed(42)
 train_control <- trainControl(method = "cv", number = 10, classProbs = TRUE, 
                               savePredictions = "final") 
@@ -123,22 +113,19 @@ train_control <- trainControl(method = "cv", number = 10, classProbs = TRUE,
 # 1. Generalized Linear Model - Multinomial Logistic Regression 
 
 # Initialize the Reference Level
-# Set 'Graduate' as the reference variable 
 glm_training_data <- training_data
-glm_training_data$Target <- relevel(glm_training_data$Target, ref = "Graduate") 
+glm_training_data$Target <- relevel(glm_training_data$Target, ref = "Graduate") # Set 'Graduate' as the reference variable 
 
 # Fit the Mulitnomial Logistic Model
 multinom_model <- train(Target ~ ., data = glm_training_data, method = "multinom", 
                         trControl = train_control, metric = "Accuracy")
 
-# View a summary of the Multinomial Final Model 
-summary(multinom_model$finalModel) 
+summary(multinom_model$finalModel) # Show a summary of the Multinomial Final Model 
 
 # Convert the coefficients to odds by taking the exponential of the coefficients
 exp(coef(multinom_model$finalModel))
 
-# View the first 6 observations 
-head(round(fitted(multinom_model$finalModel), 2))
+head(round(fitted(multinom_model$finalModel), 2)) # Show the first 6 observations 
 
 # Examine the Cross-validation Performance for the Training Data  
 multinom_model$results # Cross-validation Results
@@ -147,30 +134,30 @@ multinom_model$results$AccuracySD # Cross-Validation Standard Deviation
 
 # Predict Student Outcomes using the Testing Data  
 multinom_predictions <- predict(multinom_model, newdata = testing_data)
-
-# View the first 6 predicted results 
-head(multinom_predictions)
+head(multinom_predictions) # Show the first 6 predicted results
 
 # Create a Confusion Matrix to Evaluate the Multinomial Model on the Test Data 
 multinom_cm <- confusionMatrix(multinom_predictions, testing_data$Target)
-print(multinom_cm)
+print(multinom_cm) # Print the Confusion Matrix 
 multinom_cm$overall["Accuracy"] # Get the Test Accuracy value
 
-#--------------------------------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
 # Reset the Target Variable Reference
 training_data$Target <- relevel(training_data$Target, ref = "Dropout")
-#--------------------------------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
 
-# 2. Support Vector Machine 
+# 2. Support Vector Machine (SVM)
 
 # Implement a SVM model 
-svm_model <- train(Target~., data = training_data, method = "svmRadial", trConrol = train_control,
-                   preProcess = c("center", "scale"), metric = "Accuracy", tuneLength = 5)
+svm_model <- train(Target~., data = training_data, method = "svmRadial", 
+                   trConrol = train_control,preProcess = c("center", "scale"), 
+                   metric = "Accuracy", tuneLength = 5)
+
+summary(svm_model$results) # Show SVM Result Summary 
 
 # Examine the Cross-validation Performance for the Training Data  
-summary(svm_model$results) # SVM Result Summary 
 max(svm_model$results$Accuracy) # SVM Accuracy value for the best tuning parameter
-max(svm_model$results$AccuracySD) # Cross-Validation Standard Deviation for Best tuning Parameter
+max(svm_model$results$AccuracySD) # Cross-Validation Standard Deviation for Best tuning Parameter 
 svm_model$bestTune # View the best tuning parameter
 
 # Visualize the Tuning Parameter 
