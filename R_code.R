@@ -156,9 +156,10 @@ multinom_cm <- confusionMatrix(multinom_predictions, testing_data$Target)
 print(multinom_cm)
 multinom_cm$overall["Accuracy"] # Get the Test Accuracy value
 
-#-------------------------------------------------------------------------------
+#--------------------------------------------------------------------------------------------------------
 # Reset the Target Variable Reference
 training_data$Target <- relevel(training_data$Target, ref = "Dropout")
+#--------------------------------------------------------------------------------------------------------
 
 # 2. Support Vector Machine 
 
@@ -187,6 +188,7 @@ svm_cm$overall["Accuracy"] # Get the overall accuracy value
 # 3. Random Forest Model 
 
 # Implement a Random Forest 
+library(caret)
 library(randomForest)
 set.seed(42)
 rf_model <- train(Target~., data = training_data, method = "rf", trControl = train_control, 
