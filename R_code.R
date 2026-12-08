@@ -1,10 +1,5 @@
 # This is the relevant R code for the project
 
-install.packages(c("keras3", "reticulate")) # For Neural Network
-library(keras3)
-reticulate::install_python(version = '<version>')
-keras3::install_keras(backend = "tensorflow")
-
 #Load Packages 
 library(readr)
 library(dplyr)
