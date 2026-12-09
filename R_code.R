@@ -137,7 +137,11 @@ head(multinom_predictions) # Show the first 6 predicted results
 # Create a Confusion Matrix to Evaluate the Multinomial Model on the Test Data 
 multinom_cm <- confusionMatrix(multinom_predictions, testing_data$Target)
 print(multinom_cm) # Print the Confusion Matrix 
+
+# For Accuracy and F1-Score
 multinom_cm$overall["Accuracy"] # Get the Test Accuracy value
+multinom_cm$byClass[, "F1"] # F1-score for each class
+mean(multinom_cm$byClass[, "F1"], na.rm = TRUE) # Macro F1-score
 
 #-------------------------------------------------------------------------------
 
@@ -166,7 +170,11 @@ head(svm_predictions) # View the first 6 observations
 # Create a Confusion Matrix to Evaluate the SVM Model on the Test Data
 svm_cm <- confusionMatrix(svm_predictions, testing_data$Target)
 print(svm_cm) # Print the Confusion Matrix 
-svm_cm$overall["Accuracy"] # Get the overall accuracy value
+
+# For Accuracy and F1-Score
+svm_cm$overall["Accuracy"] # Get the Test Accuracy value
+svm_cm$byClass[, "F1"] # F1-score for each class
+mean(svm_cm$byClass[, "F1"], na.rm = TRUE) # Macro F1-score
 
 #-------------------------------------------------------------------------------
 
@@ -197,7 +205,11 @@ head(rf_predictions) # View the first 6 observations
 # Create a Confusion Matrix to Evaluate the Random Forest Model on the Test Data
 rf_cm <- confusionMatrix(rf_predictions, testing_data$Target)
 print(rf_cm) # Print Confusion Matrix
-rf_cm$overall["Accuracy"] # Get the overall accuracy value
+
+# For Accuracy and F1-Score
+rm_cm$overall["Accuracy"] # Get the Test Accuracy value
+rm_cm$byClass[, "F1"] # F1-score for each class
+mean(rm_cm$byClass[, "F1"], na.rm = TRUE) # Macro F1-score
 
 # Obtain the OOB Error Rate 
 tail(rf_model$finalModel$err.rate[, "OOB"], 1)
@@ -300,5 +312,9 @@ head(ann_predictions)
 
 # Create a Confusion Matrix to Evaluate the Artificial Neural Network on the Test Data
 ann_cm <- confusionMatrix(ann_predictions, testing_data$Target)
-print(ann_cm) # Print Confusion Matrix 
-ann_cm$overall["Accuracy"] # Get the overall accuracy value
+print(ann_cm) # Print Confusion Matrix
+
+# For Accuracy and F1-Score
+ann_cm$overall["Accuracy"] # Get the Test Accuracy value
+ann_cm$byClass[, "F1"] # F1-score for each class
+mean(ann_cm$byClass[, "F1"], na.rm = TRUE) # Macro F1-score
