@@ -6,3 +6,4 @@ MAST6100 - Machine Learning and Deep Learning
 Research Question: 
 
 How effectively can Machine Learning and Deep Learning algorithms predict student dropout and academic success outcomes using specific factors?
+Subsequently, does more complec classification models provide improvements in predictive performance? 
