@@ -207,9 +207,9 @@ rf_cm <- confusionMatrix(rf_predictions, testing_data$Target)
 print(rf_cm) # Print Confusion Matrix
 
 # For Accuracy and F1-Score
-rm_cm$overall["Accuracy"] # Get the Test Accuracy value
-rm_cm$byClass[, "F1"] # F1-score for each class
-mean(rm_cm$byClass[, "F1"], na.rm = TRUE) # Macro F1-score
+rf_cm$overall["Accuracy"] # Get the Test Accuracy value
+rf_cm$byClass[, "F1"] # F1-score for each class
+mean(rf_cm$byClass[, "F1"], na.rm = TRUE) # Macro F1-score
 
 # Obtain the OOB Error Rate 
 tail(rf_model$finalModel$err.rate[, "OOB"], 1)
